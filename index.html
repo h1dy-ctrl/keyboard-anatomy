@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Анатомия механической клавиатуры</title>
+  <!-- Подключаем шрифты Inter и JetBrains Mono для студийной типографики и технических меток -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Подключаем Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            studio: {
+              bg: '#f2f3f5',
+              surface: '#ffffff',
+              elevated: '#f8f9fb',
+              border: '#dce0e6',
+              ink: '#16181d',
+              muted: '#5c6370',
+              accent: '#d9483b',
+              accentSoft: 'rgba(217, 72, 59, 0.1)',
+              callout: '#333842'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Студийный фон и плавные переходы */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f2f3f5;
+      color: #16181d;
+      overflow-x: hidden;
+    }
+
+    .studio-canvas-bg {
+      background-color: #eceef1;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(22, 24, 29, 0.06) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Интерактивные элементы внутри SVG */
+    .svg-part {
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .svg-part:hover {
+      filter: drop-shadow(0 6px 14px rgba(217, 72, 59, 0.24));
+    }
+
+    .svg-part.is-active {
+      filter: drop-shadow(0 8px 18px rgba(217, 72, 59, 0.36));
+    }
+
+    .svg-part.is-dimmed {
+      opacity: 0.34;
+    }
+
+    /* Линии выносок и метки */
+    .callout-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .callout-group.is-hidden-callouts {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .callout-group.is-dimmed {
+      opacity: 0.35;
+    }
+
+    .callout-line {
+      stroke: #4b5260;
+      stroke-width: 1.35;
+      fill: none;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .callout-dot {
+      fill: #4b5260;
+      transition: fill 0.2s ease, r 0.2s ease;
+    }
+
+    .callout-text {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      fill: #20242c;
+      transition: fill 0.2s ease, font-weight 0.2s ease;
+    }
+
+    .callout-group:hover .callout-line,
+    .callout-group.is-active .callout-line {
+      stroke: #d9483b;
+      stroke-width: 2;
+    }
+
+    .callout-group:hover .callout-dot,
+    .callout-group.is-active .callout-dot {
+      fill: #d9483b;
+    }
+
+    .callout-group:hover .callout-text,
+    .callout-group.is-active .callout-text {
+      fill: #b83226;
+      font-weight: 700;
+    }
+
+    /* Плавное появление содержимого панели справки */
+    @keyframes panelReveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-reveal {
+      animation: panelReveal 0.22s ease forwards;
+    }
+
+    /* Кастомный тонкий скроллбар для списка деталей */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(92, 99, 112, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Верхняя панель навигации и режимов просмотра -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-studio-border">
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Название и подзаголовок -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-studio-accent text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Иконка структуры слоев -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-studio-ink">
+            Анатомия механической клавиатуры
+          </h1>
+          <p class="text-xs text-studio-muted">
+            Нажимайте на элементы или выноски на взрыв-схеме, чтобы изучить внутреннее устройство, материалы и принцип работы каждой детали
+          </p>
+        </div>
+      </div>
+
+      <!-- Переключатели видов схемы и действий -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Переключатель вида схемы -->
+        <div class="inline-flex rounded-xl p-1 bg-studio-elevated border border-studio-border" role="group" aria-label="Режим вида схемы">
+          <button id="view-exploded" type="button" data-view="exploded"
+            class="view-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-studio-ink shadow-xs">
+            Взрыв-схема (слои)
+          </button>
+          <button id="view-closeup" type="button" data-view="closeup"
+            class="view-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-studio-muted hover:text-studio-ink">
+            Крупный план свитча
+          </button>
+          <button id="view-compare" type="button" data-view="compare"
+            class="view-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-studio-muted hover:text-studio-ink">
+            Сравнение: механика и мембрана
+          </button>
+        </div>
+
+        <!-- Собрать / Разобрать -->
+        <button id="btn-toggle-assemble" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-studio-border bg-white text-studio-ink hover:bg-studio-elevated transition">
+          Собрать слои
+        </button>
+
+        <!-- Показать все выноски -->
+        <button id="btn-toggle-callouts" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold border border-studio-border bg-white text-studio-ink hover:bg-studio-elevated transition">
+          Скрыть выноски
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+
+    <!-- Быстрый индекс деталей (чипы для выбора и подсветки) -->
+    <section aria-label="Быстрый выбор деталей конструкции" class="bg-white rounded-2xl border border-studio-border p-3 sm:px-4 shadow-2xs">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-studio-muted">
+          Элементы конструкции (нажмите на любой узел для подробного разбора):
+        </span>
+        <span id="active-part-counter" class="text-[11px] font-mono text-studio-muted"></span>
+      </div>
+      <div id="parts-index-bar" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-1">
+        <!-- Кнопки деталей рендерятся динамически -->
+      </div>
+    </section>
+
+    <!-- Сетка: интерактивная векторная схема слева + подробная справка справа -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- Блок интерактивной схемы -->
+      <section aria-label="Интерактивная схема клавиатуры в разобранном виде"
+        class="xl:col-span-7 studio-canvas-bg rounded-2xl border border-studio-border p-3 sm:p-5 shadow-xs flex flex-col">
+
+        <!-- Статусная строка над схемой -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+          <div id="hover-readout" class="flex items-center gap-2 text-xs font-medium text-studio-ink">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-studio-accent"></span>
+            <span id="hover-readout-text">Наведите курсор на деталь или выноску и нажмите для изучения</span>
+          </div>
+          <span id="view-mode-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/90 text-studio-muted border border-studio-border">
+            Режим: Взрыв-схема (слои)
+          </span>
+        </div>
+
+        <!-- Адаптивный SVG-контейнер с взрыв-схемой и крупным планом -->
+        <div class="w-full rounded-xl bg-white/80 border border-studio-border/80 overflow-hidden shadow-2xs">
+          <svg id="keyboard-exploded-svg" viewBox="0 0 1160 720" class="w-full h-auto block select-none" role="img"
+            aria-label="Взрыв-схема механической клавиатуры с русскими выносками">
+            <defs>
+              <!-- Градиенты для студийного металлического и пластикового вида -->
+              <linearGradient id="caseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7f8fa" />
+                <stop offset="55%" stop-color="#e3e6ec" />
+                <stop offset="100%" stop-color="#cfd4de" />
+              </linearGradient>
+
+              <linearGradient id="caseSideDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#c9cfd9" />
+                <stop offset="100%" stop-color="#aeb5c2" />
+              </linearGradient>
+
+              <linearGradient id="pcbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3c6e58" />
+                <stop offset="100%" stop-color="#274c3c" />
+              </linearGradient>
+
+              <linearGradient id="membraneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#eef2f6" />
+                <stop offset="100%" stop-color="#d5dce5" />
+              </linearGradient>
+
+              <linearGradient id="plateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#e4e8ef" />
+              </linearGradient>
+
+              <linearGradient id="stemRedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ef5b4c" />
+                <stop offset="100%" stop-color="#b92d20" />
+              </linearGradient>
+
+              <linearGradient id="keyLightGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#e5e9f0" />
+              </linearGradient>
+
+              <linearGradient id="keyDarkGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#5c6270" />
+                <stop offset="100%" stop-color="#3d424d" />
+              </linearGradient>
+
+              <linearGradient id="foamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b3f47" />
+                <stop offset="100%" stop-color="#24272d" />
+              </linearGradient>
+
+              <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%">
+                <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#16181d" flood-opacity="0.12" />
+              </filter>
+            </defs>
+
+            <!-- Фоновая сетка и тонкие направляющие оси взрыв-схемы -->
+            <g id="layer-guides" opacity="0.45">
+              <line x1="362" y1="80" x2="362" y2="650" stroke="#9aa2b1" stroke-width="1" stroke-dasharray="4 4" />
+              <line x1="655" y1="220" x2="655" y2="650" stroke="#9aa2b1" stroke-width="1" stroke-dasharray="4 4" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- 10. КОРПУС КЛАВИАТУРЫ (ОСНОВАНИЕ)                               -->
+            <!-- =============================================================== -->
+            <g id="part-case" data-part-id="case" class="svg-part" filter="url(#softShadow)">
+              <polygon points="150,565 575,430 890,526 465,670" fill="url(#caseSideDark)" stroke="#8e96a6" stroke-width="1.4" />
+              <polygon points="150,545 575,410 890,506 465,650" fill="url(#caseGrad)" stroke="#9ba3b2" stroke-width="1.5" />
+              <polygon points="186,542 572,420 852,505 466,630" fill="#d8dde6" stroke="#b0b8c7" stroke-width="1.2" />
+              <polygon points="195,585 228,595 228,610 195,599" fill="#8f97a6" />
+              <polygon points="450,664 480,674 480,688 450,678" fill="#8f97a6" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- 9. ШУМОИЗОЛЯЦИЯ (ПОРОН / СИЛИКОН)                               -->
+            <!-- =============================================================== -->
+            <g id="part-foam" data-part-id="foam" class="svg-part" filter="url(#softShadow)">
+              <polygon points="186,502 572,380 852,465 466,590" fill="url(#foamGrad)" stroke="#181a1f" stroke-width="1.3" />
+              <!-- Демпфирующие прокладки Gasket Mount по периметру -->
+              <polygon points="206,501 251,486 262,492 217,507" fill="#d9483b" opacity="0.92" />
+              <polygon points="532,397 575,383 586,389 543,403" fill="#d9483b" opacity="0.92" />
+              <polygon points="440,582 485,567 496,573 451,588" fill="#d9483b" opacity="0.92" />
+              <polygon points="784,472 827,458 838,464 795,478" fill="#d9483b" opacity="0.92" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- 11. МЕМБРАННЫЙ СЛОЙ (ДЛЯ СРАВНЕНИЯ ТЕХНОЛОГИЙ)                  -->
+            <!-- =============================================================== -->
+            <g id="part-membrane" data-part-id="membrane" class="svg-part" filter="url(#softShadow)">
+              <polygon points="190,456 574,334 848,418 464,544" fill="url(#membraneGrad)" stroke="#98a2b3" stroke-width="1.3" />
+              <g stroke="#7b8798" stroke-width="1" opacity="0.75">
+                <line x1="250" y1="444" x2="490" y2="518" />
+                <line x1="308" y1="426" x2="548" y2="500" />
+                <line x1="366" y1="408" x2="606" y2="482" />
+                <line x1="424" y1="390" x2="664" y2="464" />
+                <line x1="482" y1="372" x2="722" y2="446" />
+                <line x1="540" y1="354" x2="780" y2="428" />
+              </g>
+              <!-- Силиконовые купола мембранной клавиатуры -->
+              <ellipse cx="505" cy="440" rx="14" ry="8" fill="#cfd6e0" stroke="#7d8796" stroke-width="1.2" />
+              <ellipse cx="545" cy="428" rx="14" ry="8" fill="#cfd6e0" stroke="#7d8796" stroke-width="1.2" />
+              <ellipse cx="585" cy="416" rx="14" ry="8" fill="#cfd6e0" stroke="#7d8796" stroke-width="1.2" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- 8. ПЕЧАТНАЯ ПЛАТА (PCB) И МАТРИЦА ДОРОЖЕК                       -->
+            <!-- =============================================================== -->
+            <g id="part-pcb" data-part-id="pcb" class="svg-part" filter="url(#softShadow)">
+              <polygon points="190,408 574,286 848,370 464,496" fill="url(#pcbGrad)" stroke="#1d3a2d" stroke-width="1.4" />
+              <!-- Медные дорожки и матрица сканирования -->
+              <g stroke="#86efac" stroke-width="1.15" opacity="0.78" fill="none">
+                <polyline points="236,402 322,429 410,402" />
+                <polyline points="294,384 380,411 478,381" />
+                <polyline points="362,363 458,393 554,363" />
+                <polyline points="438,339 534,369 640,336" />
+                <polyline points="514,315 610,345 724,310" />
+              </g>
+              <!-- Микроконтроллер и контактные площадки / сокеты -->
+              <rect x="632" y="354" width="26" height="15" rx="2" transform="skewY(16.5)" fill="#1e293b" stroke="#cbd5e1" stroke-width="1" />
+              <circle cx="372" cy="430" r="3.5" fill="#fbbf24" />
+              <circle cx="416" cy="416" r="3.5" fill="#fbbf24" />
+              <circle cx="460" cy="402" r="3.5" fill="#fbbf24" />
+              <circle cx="504" cy="388" r="3.5" fill="#fbbf24" />
+              <circle cx="548" cy="374" r="3.5" fill="#fbbf24" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- 6. ПЛЕЙТ (МОНТАЖНАЯ ПЛАСТИНА)                                   -->
+            <!-- =============================================================== -->
+            <g id="part-plate" data-part-id="plate" class="svg-part" filter="url(#softShadow)">
+              <polygon points="190,348 574,226 848,310 464,436" fill="url(#plateGrad)" stroke="#9aa3b2" stroke-width="1.5" />
+              <!-- Квадратные вырезы под свитчи на плейте -->
+              <g fill="#374151" opacity="0.86">
+                <polygon points="246,340 268,333 282,337 260,344" />
+                <polygon points="290,326 312,319 326,323 304,330" />
+                <polygon points="334,312 356,305 370,309 348,316" />
+                <polygon points="378,298 400,291 414,295 392,302" />
+                <polygon points="422,284 444,277 458,281 436,288" />
+                <polygon points="466,270 488,263 502,267 480,274" />
+                <polygon points="510,256 532,249 546,253 524,260" />
+                <polygon points="554,242 576,235 590,239 568,246" />
+
+                <polygon points="291,354 313,347 327,351 305,358" />
+                <polygon points="335,340 357,333 371,337 349,344" />
+                <polygon points="379,326 401,319 415,323 393,330" />
+                <polygon points="423,312 445,305 459,309 437,316" />
+                <polygon points="467,298 489,291 503,295 481,302" />
+                <polygon points="511,284 533,277 547,281 525,288" />
+                <polygon points="555,270 577,263 591,267 569,274" />
+                <polygon points="599,256 621,249 635,253 613,260" />
+              </g>
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- 7. СТАБИЛИЗАТОРЫ (ДЛЯ ДЛИННЫХ КЛАВИШ)                           -->
+            <!-- =============================================================== -->
+            <g id="part-stabilizers" data-part-id="stabilizers" class="svg-part" filter="url(#softShadow)">
+              <!-- Проволочная скоба и направляющие корпуса стабилизатора пробела -->
+              <path d="M 575,366 L 692,402" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+              <rect x="567" y="358" width="14" height="12" rx="2.5" fill="#475569" stroke="#1e293b" stroke-width="1" />
+              <rect x="685" y="394" width="14" height="12" rx="2.5" fill="#475569" stroke="#1e293b" stroke-width="1" />
+              <!-- Дополнительный стабилизатор (Shift / Enter) -->
+              <path d="M 412,412 L 470,430" stroke="#94a3b8" stroke-width="2.1" stroke-linecap="round" />
+              <rect x="405" y="405" width="12" height="10" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1" />
+              <rect x="464" y="423" width="12" height="10" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1" />
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- РЯД УСТАНОВЛЕННЫХ ПЕРЕКЛЮЧАТЕЛЕЙ НА ПЛЕЙТЕ (ДЛЯ ОБЪЁМА СХЕМЫ)    -->
+            <!-- =============================================================== -->
+            <g id="layer-installed-switches" opacity="0.92">
+              <g transform="translate(296, 294)">
+                <rect x="0" y="10" width="24" height="20" rx="3" fill="#2b303a" stroke="#14171c" stroke-width="1.2" />
+                <rect x="6" y="2" width="12" height="10" rx="2" fill="#d9483b" />
+              </g>
+              <g transform="translate(384, 266)">
+                <rect x="0" y="10" width="24" height="20" rx="3" fill="#2b303a" stroke="#14171c" stroke-width="1.2" />
+                <rect x="6" y="2" width="12" height="10" rx="2" fill="#8b5a2b" />
+              </g>
+              <g transform="translate(428, 252)">
+                <rect x="0" y="10" width="24" height="20" rx="3" fill="#2b303a" stroke="#14171c" stroke-width="1.2" />
+                <rect x="6" y="2" width="12" height="10" rx="2" fill="#d9483b" />
+              </g>
+              <g transform="translate(472, 238)">
+                <rect x="0" y="10" width="24" height="20" rx="3" fill="#2b303a" stroke="#14171c" stroke-width="1.2" />
+                <rect x="6" y="2" width="12" height="10" rx="2" fill="#8b5a2b" />
+              </g>
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- УЗЕЛ СВИТЧА В РАЗОБРАННОМ ВИДЕ (ОСЬ СВИТЧА + СИМУЛЯТОР НАЖАТИЯ) -->
+            <!-- =============================================================== -->
+
+            <!-- 4. ВОЗВРАТНАЯ ПРУЖИНА -->
+            <g id="part-spring" data-part-id="spring" class="svg-part" filter="url(#softShadow)">
+              <g id="sim-spring-group" transform="translate(346, 338)">
+                <g stroke="#cbd5e1" stroke-width="2.6" fill="none" stroke-linecap="round">
+                  <ellipse cx="16" cy="4" rx="11" ry="3.5" stroke="#64748b" />
+                  <path d="M 5,5 C 5,9 27,9 27,12 C 27,15 5,15 5,18 C 5,21 27,21 27,24 C 27,27 5,27 5,30 C 5,33 27,33 27,36 C 27,39 5,39 5,42 C 5,45 27,45 27,48" stroke="#94a3b8" />
+                  <ellipse cx="16" cy="49" rx="11" ry="3.5" stroke="#475569" />
+                </g>
+              </g>
+            </g>
+
+            <!-- 5. КОНТАКТНАЯ ГРУППА (МЕДНЫЕ ЛЕПЕСТКИ) -->
+            <g id="part-contacts" data-part-id="contacts" class="svg-part" filter="url(#softShadow)">
+              <g id="sim-contacts-group" transform="translate(332, 288)">
+                <path d="M 8,4 L 8,28 L 4,34 L 4,46" stroke="#d97706" stroke-width="2.6" fill="none" stroke-linecap="round" />
+                <path id="sim-moving-leaf" d="M 22,6 L 17,22 L 22,30 L 22,46" stroke="#f59e0b" stroke-width="2.6" fill="none" stroke-linecap="round" />
+                <circle cx="8" cy="18" r="2.3" fill="#fbbf24" />
+                <circle id="sim-contact-point" cx="20" cy="18" r="2.3" fill="#fbbf24" />
+                <!-- Вспышка замыкания цепи при симуляции нажатия -->
+                <circle id="sim-spark" cx="14" cy="18" r="5" fill="#ef4444" opacity="0" />
+              </g>
+            </g>
+
+            <!-- 3. КОРПУС СВИТЧА (ВЕРХНИЙ И НИЖНИЙ) -->
+            <g id="part-housing" data-part-id="housing" class="svg-part" filter="url(#softShadow)">
+              <g transform="translate(334, 214)">
+                <polygon points="4,22 28,12 52,22 28,34" fill="#4b5563" stroke="#1f2937" stroke-width="1.3" />
+                <polygon points="4,22 28,34 28,54 4,42" fill="#374151" stroke="#1f2937" stroke-width="1.3" />
+                <polygon points="28,34 52,22 52,42 28,54" fill="#1f2937" stroke="#111827" stroke-width="1.3" />
+                <polygon points="4,6 28,-4 52,6 28,18" fill="#6b7280" stroke="#1f2937" stroke-width="1.3" />
+                <polygon points="21,6 28,3 35,6 28,10" fill="#111827" />
+              </g>
+            </g>
+
+            <!-- 2. СТЕМ (ШТОК ПЕРЕКЛЮЧАТЕЛЯ) -->
+            <g id="part-stem" data-part-id="stem" class="svg-part" filter="url(#softShadow)">
+              <g id="sim-stem-group" transform="translate(340, 152)">
+                <polygon points="2,16 22,7 42,16 22,26" fill="url(#stemRedGrad)" stroke="#7f1d1d" stroke-width="1.2" />
+                <polygon points="2,16 22,26 22,36 2,26" fill="#c8372b" stroke="#7f1d1d" stroke-width="1.2" />
+                <polygon points="22,26 42,16 42,26 22,36" fill="#991b1b" stroke="#7f1d1d" stroke-width="1.2" />
+                <!-- Крестообразный шток -->
+                <rect x="19" y="0" width="6" height="15" rx="1" fill="#ef4444" stroke="#7f1d1d" stroke-width="1" />
+                <rect x="15" y="4" width="14" height="6" rx="1" fill="#f87171" stroke="#7f1d1d" stroke-width="1" />
+              </g>
+            </g>
+
+            <!-- 1. КЕЙКАП (КОЛПАЧОК КЛАВИШИ «W») -->
+            <g id="part-keycap" data-part-id="keycap" class="svg-part" filter="url(#softShadow)">
+              <g id="sim-keycap-group" transform="translate(314, 52)">
+                <polygon points="6,46 48,26 92,46 50,68" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
+                <rect x="46" y="44" width="7" height="14" rx="1" fill="#475569" />
+                <rect x="42" y="48" width="15" height="6" rx="1" fill="#475569" />
+                <polygon points="6,46 50,68 50,82 6,58" fill="#dfe4ec" stroke="#64748b" stroke-width="1.3" />
+                <polygon points="50,68 92,46 92,58 50,82" fill="#bcc4d2" stroke="#64748b" stroke-width="1.3" />
+                <polygon points="18,16 48,4 78,16 50,30" fill="url(#keyLightGrad)" stroke="#64748b" stroke-width="1.3" />
+                <polygon points="6,46 18,16 50,30 50,68" fill="#eef1f6" stroke="#64748b" stroke-width="1.2" />
+                <polygon points="50,30 78,16 92,46 50,68" fill="#cfd6e3" stroke="#64748b" stroke-width="1.2" />
+                <text x="41" y="21" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1e293b">W</text>
+              </g>
+
+              <!-- Декоративные кейкапы верхнего ряда (белые и тёмно-серые) -->
+              <g opacity="0.92">
+                <polygon points="200,185 230,172 260,185 230,199" fill="url(#keyDarkGrad)" stroke="#272b33" stroke-width="1.2" />
+                <polygon points="200,185 230,199 230,212 200,197" fill="#454b57" stroke="#272b33" stroke-width="1.2" />
+                <polygon points="230,199 260,185 260,197 230,212" fill="#2e333c" stroke="#272b33" stroke-width="1.2" />
+                <text x="219" y="190" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#f8fafc">Esc</text>
+
+                <polygon points="256,162 286,149 316,162 286,176" fill="url(#keyLightGrad)" stroke="#7c8594" stroke-width="1.1" />
+                <polygon points="412,95 442,82 472,95 442,109" fill="url(#keyLightGrad)" stroke="#7c8594" stroke-width="1.1" />
+                <polygon points="468,72 498,59 528,72 498,86" fill="url(#keyLightGrad)" stroke="#7c8594" stroke-width="1.1" />
+                <polygon points="524,49 554,36 584,49 554,63" fill="url(#keyDarkGrad)" stroke="#272b33" stroke-width="1.1" />
+              </g>
+            </g>
+
+            <!-- =============================================================== -->
+            <!-- ВЫНОСКИ (ЛИДЕРЫ) НА РУССКОМ ЯЗЫКЕ — СТРОГО ПО БОКАМ СХЕМЫ       -->
+            <!-- =============================================================== -->
+            <g id="layer-callouts">
+              <!-- Левая колонка выносок (выровнены с отступом, не перекрывают схему) -->
+              <g class="callout-group" data-part-id="keycap">
+                <polyline class="callout-line" points="235,98 318,98" />
+                <circle class="callout-dot" cx="318" cy="98" r="3.2" />
+                <text class="callout-text" x="18" y="102">1. Кейкап (колпачок клавиши)</text>
+              </g>
+
+              <g class="callout-group" data-part-id="stem">
+                <polyline class="callout-line" points="235,168 340,168" />
+                <circle class="callout-dot" cx="340" cy="168" r="3.2" />
+                <text class="callout-text" x="18" y="172">2. Стем (шток переключателя)</text>
+              </g>
+
+              <g class="callout-group" data-part-id="housing">
+                <polyline class="callout-line" points="235,236 336,236" />
+                <circle class="callout-dot" cx="336" cy="236" r="3.2" />
+                <text class="callout-text" x="18" y="240">3. Корпус свитча</text>
+              </g>
+
+              <g class="callout-group" data-part-id="contacts">
+                <polyline class="callout-line" points="235,312 334,312" />
+                <circle class="callout-dot" cx="334" cy="312" r="3.2" />
+                <text class="callout-text" x="18" y="316">5. Контактная группа</text>
+              </g>
+
+              <g class="callout-group" data-part-id="spring">
+                <polyline class="callout-line" points="235,362 348,362" />
+                <circle class="callout-dot" cx="348" cy="362" r="3.2" />
+                <text class="callout-text" x="18" y="366">4. Возвратная пружина</text>
+              </g>
+
+              <g class="callout-group" data-part-id="plate">
+                <polyline class="callout-line" points="235,412 288,336" />
+                <circle class="callout-dot" cx="288" cy="336" r="3.2" />
+                <text class="callout-text" x="18" y="416">6. Плейт (монтажная пластина)</text>
+              </g>
+
+              <!-- Правая колонка выносок (выровнены справа от слоёв) -->
+              <g class="callout-group" data-part-id="stabilizers">
+                <polyline class="callout-line" points="780,256 645,382" />
+                <circle class="callout-dot" cx="645" cy="382" r="3.2" />
+                <text class="callout-text" x="788" y="260">7. Стабилизаторы</text>
+              </g>
+
+              <g class="callout-group" data-part-id="pcb">
+                <polyline class="callout-line" points="780,342 688,354" />
+                <circle class="callout-dot" cx="688" cy="354" r="3.2" />
+                <text class="callout-text" x="788" y="346">8. Печатная плата и матрица</text>
+              </g>
+
+              <g class="callout-group" data-part-id="membrane">
+                <polyline class="callout-line" points="780,424 635,436" />
+                <circle class="callout-dot" cx="635" cy="436" r="3.2" />
+                <text class="callout-text" x="788" y="428">11. Мембранный слой (сравнение)</text>
+              </g>
+
+              <g class="callout-group" data-part-id="foam">
+                <polyline class="callout-line" points="780,504 712,504" />
+                <circle class="callout-dot" cx="712" cy="504" r="3.2" />
+                <text class="callout-text" x="788" y="508">9. Шумоизоляция (порон / силикон)</text>
+              </g>
+
+              <g class="callout-group" data-part-id="case">
+                <polyline class="callout-line" points="780,618 615,618" />
+                <circle class="callout-dot" cx="615" cy="618" r="3.2" />
+                <text class="callout-text" x="788" y="622">10. Корпус клавиатуры</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Нижняя панель навигации и симулятор нажатия свитча -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <button id="btn-prev-part" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-studio-ink border border-studio-border hover:bg-studio-elevated transition shadow-2xs">
+            <span>← Предыдущая деталь</span>
+          </button>
+
+          <!-- Кнопка интерактивного симулятора нажатия клавиши -->
+          <button id="btn-simulate-press" type="button"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="simulate-btn-label">Нажать клавишу (тест свитча)</span>
+          </button>
+
+          <button id="btn-next-part" type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-studio-accent text-white hover:bg-[#c03b2f] transition shadow-xs">
+            <span>Следующая деталь →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Подробная панель объяснения выбранной детали -->
+      <aside id="detail-panel" aria-live="polite"
+        class="xl:col-span-5 bg-white rounded-2xl border border-studio-border p-5 sm:p-6 shadow-xs">
+        <!-- Контент рендерится JavaScript -->
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Футер -->
+  <footer class="border-t border-studio-border bg-white/80 py-3.5 px-4 sm:px-6 text-xs text-studio-muted">
+    <div class="max-w-[1460px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>Интерактивный технический справочник «Анатомия механической клавиатуры»</span>
+      <span>Нажмите на любую деталь на схеме, выноску или кнопку «Нажать клавишу» для проверки работы механизма.</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * ПОЛНАЯ РУССКОЯЗЫЧНАЯ БАЗА ЗНАНИЙ ПО КОНСТРУКЦИИ КЛАВИАТУРЫ (11 УЗЛОВ)
+     * =========================================================================
+     */
+    const PARTS_DATA = [
+      {
+        id: 'keycap',
+        num: 1,
+        shortTitle: '1. Кейкап',
+        titleRu: 'Кейкап (колпачок клавиши)',
+        subtitleRu: 'Верхний колпачок клавиши с символом и крестообразным креплением',
+        category: 'Тактильность и эргономика · Верхний слой',
+        role: 'Кейкап — это съёмный пластиковый колпачок, на который непосредственно нажимает палец. Через крестообразное посадочное гнездо снизу он передаёт усилие нажатия на шток переключателя.',
+        howItWorks: 'Вогнутая верхняя площадка помогает пальцу точно попадать в центр клавиши при слепой печати, а высота и угол наклона каждого ряда (профиль) подстраиваются под естественное движение кисти. Толщина стенок кейкапа работает как акустический резонатор: толстые стенки делают звук глубже и плотнее, тонкие — выше и звонче.',
+        materialsAndTypes: [
+          'Пластик ПБТ (PBT): плотный, матовый и устойчивый к истиранию материал. Почти не начинает блестеть со временем и даёт благородный глухой звук.',
+          'Пластик АБС (ABS): более гладкий и лёгкий пластик с ярким, звонким откликом; хорошо подходит для контрастного двойного литья и подсветки, но быстрее полируется от пальцев.',
+          'Профили и нанесение символов: ступенчатые профили Черри (Cherry) и ОЕМ (OEM), высокий сферический профиль СА (SA); двойное литьё (два слоя пластика, символ никогда не сотрётся) и сублимация краски.'
+        ],
+        tips: 'Для долговечности и глубокого «бархатного» звучания выбирайте толстые ПБТ-кейкапы со стенкой 1.4–1.6 мм. Снимать колпачки безопаснее проволочным пуллером, чтобы не поцарапать боковые грани.'
+      },
+      {
+        id: 'stem',
+        num: 2,
+        shortTitle: '2. Стем (шток)',
+        titleRu: 'Стем (шток переключателя)',
+        subtitleRu: 'Подвижный крестообразный сердечник внутри механического свитча',
+        category: 'Узел срабатывания · Механика хода',
+        role: 'Стем (выделен красным на схеме) — главная подвижная деталь переключателя. Он удерживает кейкап на крестообразном выступе, скользит по направляющим корпуса, сжимает пружину и воздействует на контактную группу.',
+        howItWorks: 'При нажатии на клавишу шток опускается вниз. Специальные ножки в нижней части штока взаимодействуют с металлическим лепестком контактов. Форма этих ножек определяет характер переключателя: ровная стенка даёт плавный линейный ход, фигурный выступ создаёт тактильный «бугорок» в момент срабатывания, а дополнительный рычажок издаёт звонкий щелчок.',
+        materialsAndTypes: [
+          'Линейный шток: гладкое и равномерное движение от начала до конца без ощутимых ступенек — ценится в динамичных играх и при быстром наборе.',
+          'Тактильный шток: имеет ощутимый бугорок сопротивления в точке срабатывания, подсказывая пальцу, что символ уже зарегистрирован.',
+          'Кликающий шток: оснащён механизмом щелчка, обеспечивающим чёткий звуковой и тактильный отклик, как на печатной машинке.',
+          'Материалы штока: полиоксиметилен (ПОМ / делрин) и сверхгладкие полимеры с низким трением.'
+        ],
+        tips: 'Лёгкая смазка направляющих полозьев штока густой силиконовой или перфторполиэфирной смазкой устраняет сухое трение («песок») и делает ход заметно плавнее.'
+      },
+      {
+        id: 'housing',
+        num: 3,
+        shortTitle: '3. Корпус свитча',
+        titleRu: 'Корпус свитча (верхний и нижний)',
+        subtitleRu: 'Разборная оболочка переключателя, удерживающая все внутренние детали',
+        category: 'Узел срабатывания · Направляющая и резонатор',
+        role: 'Корпус свитча состоит из нижней чаши и верхней крышки на защёлках. Он удерживает пружину, шток и медные контакты в точном положении и защищает механизм от пыли.',
+        howItWorks: 'Нижняя часть корпуса фиксируется в монтажной пластине и печатной плате (с помощью центральной стойки и боковых направляющих ножек), а верхняя крышка задаёт точность хода штока. Чем меньше зазор между штоком и крышкой, тем меньше клавиша шатается из стороны в сторону.',
+        materialsAndTypes: [
+          'Нейлон: эластичный полимер, который поглощает высокие частоты и придаёт звуку нажатия мягкий, глубокий тембр.',
+          'Поликарбонат: жёсткий прозрачный пластик, отлично пропускающий свет от светодиодов платы и делающий звук более ярким и звонким.',
+          'Исполнение ножек: 3-контактное (центральная стойка + 2 металлических вывода) и 5-контактное (добавлены 2 пластиковые ножки для максимально ровной посадки без перекосов).'
+        ],
+        tips: 'При установке свитчей в плату с горячей заменой убедитесь, что корпус защёлкнулся в монтажной пластине ровно до упора и не сидит с перекосом.'
+      },
+      {
+        id: 'spring',
+        num: 4,
+        shortTitle: '4. Возвратная пружина',
+        titleRu: 'Возвратная пружина',
+        subtitleRu: 'Спиральная металлическая пружина внутри переключателя',
+        category: 'Узел срабатывания · Усилие и возврат',
+        role: 'Возвратная пружина отвечает за сопротивление нажатию, защищает от случайных срабатываний от веса пальцев и мгновенно возвращает шток с кейкапом в верхнюю точку после отпускания.',
+        howItWorks: 'При движении штока вниз пружина сжимается, накапливая упругую энергию. Жёсткость пружины измеряется в граммах силы (гс) в точке срабатывания и в нижней точке полного хода. Удлинённые пружины создают ощутимое преднатяжение уже в самом начале нажатия и быстрее возвращают клавишу вверх.',
+        materialsAndTypes: [
+          'Лёгкие пружины (35–45 г): минимальная нагрузка на кисти при многочасовой печати, но выше вероятность случайных задеваний соседних клавиш.',
+          'Средние пружины (50–62 г): универсальный стандарт с хорошим балансом скорости, контроля и упругости.',
+          'Тяжёлые пружины (67–80+ г): выраженное сопротивление и уверенный отскок, подходят для сильного удара по клавишам.',
+          'Двухступенчатые и удлинённые пружины (18–22 мм): обеспечивают более линейный и энергичный возврат.'
+        ],
+        tips: 'Если при отпускании клавиш слышен тонкий металлический звон пружины, достаточно нанести каплю смазки на верхний и нижний витки пружины.'
+      },
+      {
+        id: 'contacts',
+        num: 5,
+        shortTitle: '5. Контактная группа',
+        titleRu: 'Контактная группа (медные лепестки)',
+        subtitleRu: 'Металлические пластины замыкания электрической цепи внутри свитча',
+        category: 'Электроника · Регистрация нажатия',
+        role: 'Контактная группа состоит из двух упругих металлических лепестков внутри нижней части свитча, которые смыкаются при опускании штока и замыкают электрическую цепь на печатной плате.',
+        howItWorks: 'В исходном положении подвижный лепесток удерживается штоком на безопасном расстоянии от неподвижного контакта. Когда шток проходит примерно половину хода (обычно 1.5–2.0 мм), ножка штока отходит в сторону, подвижный медный лепесток прижимается к ответной пластине, и контроллер клавиатуры фиксирует нажатие.',
+        materialsAndTypes: [
+          'Фосфористая бронза и медные сплавы: сохраняют упругость на протяжении 50–100 миллионов циклов сжатия.',
+          'Позолоченные контактные площадки: защищают место соприкосновения от окисления и гарантируют стабильный сигнал даже спустя годы.'
+        ],
+        tips: 'Перед вставкой переключателя в плату всегда проверяйте, чтобы два нижних металлических вывода контактной группы были строго прямыми — погнутый вывод легко замять при нажатии.'
+      },
+      {
+        id: 'plate',
+        num: 6,
+        shortTitle: '6. Плейт (пластина)',
+        titleRu: 'Плейт (монтажная пластина)',
+        subtitleRu: 'Несущая пластина с квадратными вырезами под каждый переключатель',
+        category: 'Несущая конструкция · Жёсткость и акустика',
+        role: 'Плейт располагается между кейкапами и печатной платой. В его квадратные окна защёлкиваются свитчи, благодаря чему все клавиши выстраиваются в идеально ровную сетку и надёжно фиксируются.',
+        howItWorks: 'При каждом нажатии клавиши ударная нагрузка через корпус свитча передаётся на монтажную пластину. Материал и толщина плейта напрямую задают ощущение при достижении дна нажатия (жёсткое или пружинящее) и формируют основной тон звучания клавиатуры.',
+        materialsAndTypes: [
+          'Алюминий: классический вариант с чёткой фиксацией свитчей, умеренной жёсткостью и сбалансированным звуком.',
+          'Стеклотекстолит (FR4): более гибкий материал, смягчает удар при быстром наборе и делает звук теплее.',
+          'Поликарбонат (PC): мягкий и упругий пластик, даёт комфортный пружинящий ход и глубокий приглушённый тембр.',
+          'Сталь и латунь: максимально жёсткие металлические пластины для чёткого, звонкого и монолитного отклика.'
+        ],
+        tips: 'Если при долгой работе у вас устают кончики пальцев от жёсткого удара, выбирайте клавиатуру с плейтом из поликарбоната или стеклотекстолита.'
+      },
+      {
+        id: 'stabilizers',
+        num: 7,
+        shortTitle: '7. Стабилизаторы',
+        titleRu: 'Стабилизаторы (для длинных клавиш)',
+        subtitleRu: 'Механизм синхронизации хода для Пробела, Shift, Enter и Backspace',
+        category: 'Несущая конструкция · Плавность длинных клавиш',
+        role: 'Стабилизаторы устанавливаются по краям длинных клавиш и связывают их стальной проволочной скобой, чтобы клавиша опускалась строго горизонтально, даже если нажать на самый её угол.',
+        howItWorks: 'Внутри каждого корпуса стабилизатора находится подвижный ползунок с крестовиной, входящий в боковое крепление длинного кейкапа. Металлическая скоба передаёт усилие с одного края клавиши на другой, исключая перекос и заедание.',
+        materialsAndTypes: [
+          'Крепление в плату (PCB-mount / винтовые): прикручиваются винтами напрямую к печатной плате — самый надёжный вариант, не выскакивающий при снятии кейкапа.',
+          'Крепление в пластину (Plate-mount): защёлкиваются в вырезы монтажной пластины, проще обслуживаются без разбора всей клавиатуры.'
+        ],
+        tips: 'Дребезг пробела почти всегда вызван сухой или неровной проволокой стабилизатора. Выравнивание скобы и смазка мест её входа в ползунок полностью убирают посторонний стук.'
+      },
+      {
+        id: 'pcb',
+        num: 8,
+        shortTitle: '8. Печатная плата',
+        titleRu: 'Печатная плата (PCB) и матрица дорожек',
+        subtitleRu: 'Электронная плата с медными дорожками, диодами и контроллером',
+        category: 'Электроника · Обработка и передача сигналов',
+        role: 'Печатная плата — это «мозг» и нервная система клавиатуры. Она объединяет все переключатели в электрическую матрицу строк и столбцов, опрашивает их микроконтроллером и передаёт коды клавиш компьютеру.',
+        howItWorks: 'Чтобы не тянуть отдельный провод от каждой клавиши к процессору, дорожки на плате разведены в виде сетки строк и столбцов. Возле каждого свитча распаян защитный диод, который пропускает ток только в одном направлении — это позволяет безошибочно распознавать любое количество одновременно зажатых клавиш без ложных срабатываний.',
+        materialsAndTypes: [
+          'Плата с горячей заменой (Hot-Swap): оснащена разъёмами на обратной стороне, позволяющими менять свитчи за секунды без паяльника.',
+          'Плата под пайку (Solder): выводы свитчей впаиваются в плату — обеспечивает максимальную надёжность и поддержку разных вариантов раскладки.',
+          'Прорези гибкости (Flex-cuts): специальные пропилы в текстолите платы для более мягкого, амортизирующего хода при печати.'
+        ],
+        tips: 'При установке свитчей в плату с горячей заменой придерживайте разъём пальцем с обратной стороны платы, чтобы не оторвать контактную площадку.'
+      },
+      {
+        id: 'foam',
+        num: 9,
+        shortTitle: '9. Шумоизоляция',
+        titleRu: 'Шумоизоляция (порон / силикон)',
+        subtitleRu: 'Акустические прокладки и демпфирующие маты между слоями',
+        category: 'Акустика и тактильность · Виброразвязка',
+        role: 'Шумоизоляционные слои из вспененного полиуретана (порона), этиленвинилацетата или силикона заполняют пустоты между плейтом, платой и дном корпуса, поглощая эхо и паразитные вибрации.',
+        howItWorks: 'При ударе штока о корпус свитча возникают звуковые волны и вибрации, которые резонируют в пустом пространстве корпуса (эффект барабана). Пористые прокладки рассеивают энергию звуковой волны, а упругие прокладки по краям плейта (Gasket Mount) изолируют внутренний блок от жёсткого соприкосновения с корпусом.',
+        materialsAndTypes: [
+          'Межплатная пена (Plate Foam): располагается между монтажной пластиной и печатной платой, убирает звон плейта.',
+          'Подложка под свитчи (IXPE / Poron): тонкий лист на плате, делающий звук приземления штока более сфокусированным и мягким.',
+          'Донная шумоизоляция (Case Foam / силиконовый мат): убирает гулкий отзвук пустого пространства на дне корпуса.'
+        ],
+        tips: 'Экспериментируйте со слоями постепенно: добавление всех прокладок сразу делает звук максимально тихим и плотным, а удаление части пены возвращает более живой и объёмный резонанс.'
+      },
+      {
+        id: 'case',
+        num: 10,
+        shortTitle: '10. Корпус клавиатуры',
+        titleRu: 'Корпус клавиатуры (основание)',
+        subtitleRu: 'Внешняя оболочка, защищающая внутренние узлы и задающая угол наклона',
+        category: 'Несущая конструкция · Жёсткость, вес и устойчивость',
+        role: 'Корпус объединяет все слои клавиатуры в единую конструкцию, защищает электронику от повреждений и пыли, задаёт эргономичный угол наклона (обычно 5–8°) и обеспечивает устойчивость на столе.',
+        howItWorks: 'Массивность и жёсткость корпуса определяют, насколько уверенно клавиатура стоит на рабочем месте при быстрой печати, а внутренний объём и форма полостей влияют на итоговую акустику устройства.',
+        materialsAndTypes: [
+          'Фрезерованный алюминий (CNC): монолитный, тяжёлый и долговечный корпус; не скользит по столу и придаёт звуку благородную плотность.',
+          'Поликарбонат и акрил: полупрозрачные корпуса, красиво рассеивающие подсветку и дающие более мягкий акустический отклик.',
+          'Пластик АБС: лёгкий и практичный вариант, удобный для переноски.'
+        ],
+        tips: 'Обращайте внимание на высоту переднего бортика корпуса: слишком высокий край без подставки под запястья может вызывать напряжение в кистях при длительной работе.'
+      },
+      {
+        id: 'membrane',
+        num: 11,
+        shortTitle: '11. Мембранный слой',
+        titleRu: 'Мембранный слой (для сравнения технологий)',
+        subtitleRu: 'Гибкие контактные плёнки и силиконовые купола классических мембранных клавиатур',
+        category: 'Сравнение технологий · Мембрана против механики',
+        role: 'Этот слой показан на схеме для наглядного сравнения: в обычной мембранной клавиатуре вместо отдельных механических свитчей используется единый лист с резиновыми куполами и тремя слоями гибкой плёнки.',
+        howItWorks: 'При нажатии на клавишу резиновый купол прогибается и прижимает токопроводящую дорожку верхней плёнки к нижней через отверстие в разделительном слое. Нажатие регистрируется только при полном продавливании купола до упора, из-за чего тактильность со временем «размягчается», а заменить один вышедший из строя узел невозможно.',
+        materialsAndTypes: [
+          'Классическая купольная мембрана: тихая и недорогая в производстве, но требует полного продавливания до дна и имеет ресурс около 5–10 млн нажатий.',
+          'Ножничный механизм (Scissor): усовершенствованный вариант купольной схемы с пластиковыми перекрещивающимися рычагами, применяемый в ноутбуках.'
+        ],
+        tips: 'Главное отличие механики от мембранного слоя — независимый свитч под каждой клавишей, срабатывание на середине хода без необходимости бить пальцем «в пол» и огромный выбор тактильных ощущений.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+     * =========================================================================
+     */
+    const state = {
+      selectedId: 'keycap',
+      hoveredId: null,
+      viewMode: 'exploded',      // 'exploded' | 'closeup' | 'compare'
+      isAssembled: false,        // режим «Собрать / Разобрать»
+      showCallouts: true,        // показ линий выносок
+      isPressing: false          // состояние симулятора нажатия
+    };
+
+    /**
+     * Звуковой синтезатор нажатия механического свитча (без внешних аудиофайлов)
+     */
+    function playSwitchSound(type = 'down') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        const now = ctx.currentTime;
+        if (type === 'down') {
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.045);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        } else {
+          osc.frequency.setValueAtTime(310, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        }
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } catch (e) {
+        // Игнорируем ограничения автозапуска звука в браузере
+      }
+    }
+
+    /**
+     * Запускает визуальную и звуковую симуляцию нажатия клавиши на схеме
+     */
+    function triggerSwitchSimulation() {
+      if (state.isPressing) return;
+      state.isPressing = true;
+
+      const keycapG = document.getElementById('sim-keycap-group');
+      const stemG = document.getElementById('sim-stem-group');
+      const springG = document.getElementById('sim-spring-group');
+      const movingLeaf = document.getElementById('sim-moving-leaf');
+      const spark = document.getElementById('sim-spark');
+      const btnLabel = document.getElementById('simulate-btn-label');
+
+      playSwitchSound('down');
+      if (btnLabel) btnLabel.textContent = 'Контакт замкнут! (Сигнал отправлен)';
+
+      // Фаза нажатия вниз: кейкап и шток опускаются, пружина сжимается, контакты замыкаются
+      if (keycapG) keycapG.setAttribute('transform', 'translate(314, 72)');
+      if (stemG) stemG.setAttribute('transform', 'translate(340, 170)');
+      if (springG) springG.setAttribute('transform', 'translate(346, 352) scale(1, 0.72)');
+      if (movingLeaf) movingLeaf.setAttribute('d', 'M 22,6 L 10,18 L 15,28 L 22,46');
+      if (spark) spark.setAttribute('opacity', '0.9');
+
+      setTimeout(() => {
+        playSwitchSound('up');
+        // Фаза возврата вверх
+        if (keycapG) keycapG.setAttribute('transform', 'translate(314, 52)');
+        if (stemG) stemG.setAttribute('transform', 'translate(340, 152)');
+        if (springG) springG.setAttribute('transform', 'translate(346, 338) scale(1, 1)');
+        if (movingLeaf) movingLeaf.setAttribute('d', 'M 22,6 L 17,22 L 22,30 L 22,46');
+        if (spark) spark.setAttribute('opacity', '0');
+        if (btnLabel) btnLabel.textContent = 'Нажать клавишу (тест свитча)';
+        state.isPressing = false;
+      }, 280);
+    }
+
+    /**
+     * Возвращает индекс текущей выбранной детали
+     */
+    function getSelectedIndex() {
+      const idx = PARTS_DATA.findIndex(p => p.id === state.selectedId);
+      return idx >= 0 ? idx : 0;
+    }
+
+    /**
+     * Возвращает объект детали по id
+     */
+    function getPartById(id) {
+      return PARTS_DATA.find(p => p.id === id) || PARTS_DATA[0];
+    }
+
+    /**
+     * Экранирует HTML-символы
+     */
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    /**
+     * Применяет режим просмотра («Взрыв-схема», «Крупный план свитча», «Сравнение: механика и мембрана»)
+     */
+    function applyViewMode() {
+      const svg = document.getElementById('keyboard-exploded-svg');
+      const badge = document.getElementById('view-mode-badge');
+      const viewButtons = document.querySelectorAll('.view-mode-btn');
+
+      viewButtons.forEach(btn => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.className = active
+          ? 'view-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-studio-ink shadow-xs'
+          : 'view-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-studio-muted hover:text-studio-ink';
+      });
+
+      if (!svg) return;
+
+      if (state.viewMode === 'closeup') {
+        svg.setAttribute('viewBox', '10 40 620 420');
+        if (badge) badge.textContent = 'Режим: Крупный план свитча';
+        if (!['keycap', 'stem', 'housing', 'spring', 'contacts'].includes(state.selectedId)) {
+          selectPart('stem');
+        }
+      } else if (state.viewMode === 'compare') {
+        svg.setAttribute('viewBox', '165 215 975 430');
+        if (badge) badge.textContent = 'Режим: Сравнение механики и мембраны';
+        selectPart('membrane');
+      } else {
+        svg.setAttribute('viewBox', '0 0 1160 720');
+        if (badge) badge.textContent = 'Режим: Взрыв-схема (слои)';
+      }
+    }
+
+    /**
+     * Переключает сборку/разборку слоёв на взрыв-схеме
+     */
+    function applyAssembleState() {
+      const shifts = {
+        'part-keycap': state.isAssembled ? 'translate(0, 145)' : 'translate(0, 0)',
+        'part-stem': state.isAssembled ? 'translate(0, 92)' : 'translate(0, 0)',
+        'part-housing': state.isAssembled ? 'translate(0, 52)' : 'translate(0, 0)',
+        'part-contacts': state.isAssembled ? 'translate(0, 15)' : 'translate(0, 0)',
+        'part-spring': state.isAssembled ? 'translate(0, -18)' : 'translate(0, 0)',
+        'part-plate': state.isAssembled ? 'translate(0, 35)' : 'translate(0, 0)',
+        'part-pcb': state.isAssembled ? 'translate(0, 22)' : 'translate(0, 0)',
+        'part-membrane': state.isAssembled ? 'translate(0, 8)' : 'translate(0, 0)',
+        'part-foam': state.isAssembled ? 'translate(0, -10)' : 'translate(0, 0)',
+        'part-case': state.isAssembled ? 'translate(0, -35)' : 'translate(0, 0)'
+      };
+
+      Object.entries(shifts).forEach(([domId, transform]) => {
+        const el = document.getElementById(domId);
+        if (el) el.style.transform = transform;
+      });
+    }
+
+    /**
+     * Синхронизирует подсветку деталей на схеме, выносок и верхних чипов
+     */
+    function syncHighlights() {
+      const focusId = state.hoveredId || state.selectedId;
+      const allParts = document.querySelectorAll('.svg-part');
+      const allCallouts = document.querySelectorAll('.callout-group');
+      const allChips = document.querySelectorAll('.part-chip');
+
+      allParts.forEach(el => {
+        const partId = el.dataset.partId;
+        const isSelected = partId === state.selectedId;
+        const isHovered = partId === state.hoveredId;
+        const isHighlighted = isSelected || isHovered;
+
+        el.classList.toggle('is-active', isHighlighted);
+        el.classList.toggle('is-dimmed', !isHighlighted);
+      });
+
+      allCallouts.forEach(el => {
+        const partId = el.dataset.partId;
+        const isActive = partId === focusId;
+        el.classList.toggle('is-active', isActive);
+        el.classList.toggle('is-hidden-callouts', !state.showCallouts);
+        el.classList.toggle('is-dimmed', state.showCallouts && !isActive);
+      });
+
+      allChips.forEach(chip => {
+        const partId = chip.dataset.partId;
+        const isSelected = partId === state.selectedId;
+        const isHovered = partId === state.hoveredId;
+        if (isSelected) {
+          chip.className = 'part-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-accent text-white shadow-2xs transition cursor-pointer';
+        } else if (isHovered) {
+          chip.className = 'part-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-studio-accentSoft text-studio-accent border border-studio-accent/35 transition cursor-pointer';
+        } else {
+          chip.className = 'part-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-elevated text-studio-ink hover:bg-slate-200/70 border border-studio-border transition cursor-pointer';
+        }
+      });
+
+      const readoutText = document.getElementById('hover-readout-text');
+      if (readoutText) {
+        const activeInfo = getPartById(focusId);
+        readoutText.textContent = state.hoveredId
+          ? `Наведена деталь: ${activeInfo.titleRu} — нажмите, чтобы открыть разбор`
+          : `Выбрана деталь: ${activeInfo.titleRu}`;
+      }
+    }
+
+    /**
+     * Рендерит верхнюю полосу быстрого выбора всех 11 деталей
+     */
+    function renderPartsIndexBar() {
+      const bar = document.getElementById('parts-index-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      PARTS_DATA.forEach(part => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.partId = part.id;
+        btn.textContent = part.shortTitle;
+        btn.className = 'part-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-elevated text-studio-ink border border-studio-border transition cursor-pointer';
+
+        btn.addEventListener('click', () => selectPart(part.id));
+        btn.addEventListener('mouseenter', () => {
+          state.hoveredId = part.id;
+          syncHighlights();
+        });
+        btn.addEventListener('mouseleave', () => {
+          state.hoveredId = null;
+          syncHighlights();
+        });
+
+        bar.appendChild(btn);
+      });
+    }
+
+    /**
+     * Рендерит подробную информационную карточку справа от схемы
+     */
+    function renderDetailPanel() {
+      const panel = document.getElementById('detail-panel');
+      const counter = document.getElementById('active-part-counter');
+      if (!panel) return;
+
+      const idx = getSelectedIndex();
+      const part = PARTS_DATA[idx];
+
+      if (counter) {
+        counter.textContent = `Деталь ${idx + 1} из ${PARTS_DATA.length}`;
+      }
+
+      const materialsHtml = part.materialsAndTypes.map(item => `
+        <li class="flex items-start gap-2.5 text-sm text-studio-ink/90 leading-relaxed">
+          <span class="w-1.5 h-1.5 rounded-full bg-studio-accent mt-2 shrink-0"></span>
+          <span>${escapeHtml(item)}</span>
+        </li>
+      `).join('');
+
+      panel.innerHTML = `
+        <div class="panel-reveal flex flex-col gap-5">
+          <!-- Шапка карточки -->
+          <div class="pb-4 border-b border-studio-border">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-studio-accentSoft text-studio-accent mb-2.5">
+              ${escapeHtml(part.category)}
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-studio-ink tracking-tight">
+              ${part.num}. ${escapeHtml(part.titleRu)}
+            </h2>
+            <p class="text-xs text-studio-muted mt-1">
+              ${escapeHtml(part.subtitleRu)}
+            </p>
+          </div>
+
+          <!-- 1. Что это за деталь и зачем она нужна -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-studio-muted mb-1.5">
+              Что это за деталь и зачем она нужна
+            </h3>
+            <p class="text-sm font-medium text-studio-ink leading-relaxed">
+              ${escapeHtml(part.role)}
+            </p>
+          </div>
+
+          <!-- 2. Как она работает и на что влияет -->
+          <div class="p-4 rounded-xl bg-studio-elevated border border-studio-border/80">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-studio-muted mb-1.5">
+              Как она работает и на что влияет
+            </h3>
+            <p class="text-sm text-studio-ink/90 leading-relaxed">
+              ${escapeHtml(part.howItWorks)}
+            </p>
+          </div>
+
+          <!-- 3. Виды и материалы -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-studio-muted mb-2">
+              Виды и материалы
+            </h3>
+            <ul class="flex flex-col gap-2">
+              ${materialsHtml}
+            </ul>
+          </div>
+
+          <!-- 4. Советы по выбору и обслуживанию -->
+          <div class="p-4 rounded-xl bg-amber-50/90 border border-amber-200/90">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-amber-700 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              </svg>
+              <div class="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                <span class="font-semibold">Советы по выбору и обслуживанию: </span>
+                ${escapeHtml(part.tips)}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Выбирает деталь по id и обновляет интерфейс
+     */
+    function selectPart(partId) {
+      if (!PARTS_DATA.some(p => p.id === partId)) return;
+      state.selectedId = partId;
+      syncHighlights();
+      renderDetailPanel();
+    }
+
+    /**
+     * Листает деталь вперёд (+1) или назад (-1) по кругу
+     */
+    function stepPart(delta) {
+      const currentIdx = getSelectedIndex();
+      const nextIdx = (currentIdx + delta + PARTS_DATA.length) % PARTS_DATA.length;
+      selectPart(PARTS_DATA[nextIdx].id);
+    }
+
+    /**
+     * Привязывает события к элементам SVG, выноскам и кнопкам управления
+     */
+    function bindEvents() {
+      document.querySelectorAll('.svg-part').forEach(el => {
+        const partId = el.dataset.partId;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectPart(partId);
+          // При клике на детали свитча дополнительно запускаем анимацию нажатия
+          if (['keycap', 'stem', 'spring', 'contacts'].includes(partId)) {
+            triggerSwitchSimulation();
+          }
+        });
+        el.addEventListener('mouseenter', () => {
+          state.hoveredId = partId;
+          syncHighlights();
+        });
+        el.addEventListener('mouseleave', () => {
+          if (state.hoveredId === partId) {
+            state.hoveredId = null;
+            syncHighlights();
+          }
+        });
+      });
+
+      document.querySelectorAll('.callout-group').forEach(el => {
+        const partId = el.dataset.partId;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectPart(partId);
+        });
+        el.addEventListener('mouseenter', () => {
+          state.hoveredId = partId;
+          syncHighlights();
+        });
+        el.addEventListener('mouseleave', () => {
+          if (state.hoveredId === partId) {
+            state.hoveredId = null;
+            syncHighlights();
+          }
+        });
+      });
+
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewMode = btn.dataset.view;
+          applyViewMode();
+        });
+      });
+
+      const assembleBtn = document.getElementById('btn-toggle-assemble');
+      assembleBtn?.addEventListener('click', () => {
+        state.isAssembled = !state.isAssembled;
+        assembleBtn.textContent = state.isAssembled ? 'Разобрать на слои' : 'Собрать слои';
+        assembleBtn.className = state.isAssembled
+          ? 'px-3 py-2 rounded-xl text-xs font-semibold border border-studio-accent bg-studio-accentSoft text-studio-accent transition'
+          : 'px-3 py-2 rounded-xl text-xs font-semibold border border-studio-border bg-white text-studio-ink hover:bg-studio-elevated transition';
+        applyAssembleState();
+      });
+
+      const calloutsBtn = document.getElementById('btn-toggle-callouts');
+      calloutsBtn?.addEventListener('click', () => {
+        state.showCallouts = !state.showCallouts;
+        calloutsBtn.textContent = state.showCallouts ? 'Скрыть выноски' : 'Показать все выноски';
+        syncHighlights();
+      });
+
+      document.getElementById('btn-simulate-press')?.addEventListener('click', triggerSwitchSimulation);
+      document.getElementById('btn-prev-part')?.addEventListener('click', () => stepPart(-1));
+      document.getElementById('btn-next-part')?.addEventListener('click', () => stepPart(1));
+    }
+
+    /**
+     * Инициализация приложения
+     */
+    function init() {
+      renderPartsIndexBar();
+      bindEvents();
+      applyViewMode();
+      syncHighlights();
+      renderDetailPanel();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
